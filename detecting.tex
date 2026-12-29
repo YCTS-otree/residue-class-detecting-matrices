@@ -1,0 +1,882 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={},pdftitle={Residue-class representing binary detecting matrices for arbitrary alphabet sizes}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\res}{R_{\mathrm{res}}}
+
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\shortname}{Residue-class representing binary detecting matrices}
+\makeatletter
+\def\ps@working{\def\@oddhead{\small\rmfamily\shortname\hfill PREPRINT}
+\let\@evenhead\@oddhead
+\def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{working}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\bfseries PREPRINT\hfill 30 DECEMBER 2026}
+\par\vspace{6pt}\hrule\vspace{14pt}
+{\raggedright\LARGE\bfseries Residue-class representing\\
+binary detecting matrices\\[3pt]
+for arbitrary alphabet sizes\par}
+\vspace{8pt}
+{\small\itshape AI-assisted research. Internal review only. No external peer review or formal
+verification. No priority claim is made.\par}
+\vspace{11pt}
+
+\noindent\textbf{Abstract.}
+How many integer inputs can be recovered from \(m\) prescribed subset sums?
+In Lindstr\"om's residue-class representing construction, \(m\) principal
+columns generate a lattice, and the sums of the remaining columns must be
+distinct modulo this lattice. For every alphabet size \(D\ge2\), we construct
+binary matrices of this type with
+\(\lfloor(\tfrac12 m\log_2(m/4)-o(m))/\log_2D\rfloor\) additional columns.
+The loss in the numerator is uniform in \(D\). The classical determinant
+upper bound has numerator \(\tfrac12 m\log_2(m/4)+O(\log m)\).
+The construction links Walsh coefficients of equal degree. For small
+alphabets, a ternary matrix controls a second collection of digits inside
+the same binary columns. Construction and decoding take polynomial time
+in \(m\) and \(\log D\). We also give consequences for unrestricted
+binary detecting matrices, including the limiting ratio of columns to
+rows for polynomially growing alphabets.
+
+\section{The extremal question}
+
+All logarithms are to base two unless denoted by \(\ln\). Write
+\(\A_D=\{0,\ldots,D-1\}\) for an integer \(D\ge2\).
+A binary \(m\times n\) matrix \(A\) is \emph{detecting} if \(x\mapsto Ax\)
+is injective on \(\A_D^n\), with ordinary integer outputs. Each row
+specifies a subset of the \(n\) inputs whose sum is read once.
+Write \(m+R(m,D)\) for the maximum \(n\).
+
+Following Lindstr\"om~\cite[pp.~480--481]{L65}, call a matrix
+\emph{residue-class representing} if, after permuting its columns,
+it has the form \([U,V]\), where \(U\) is an invertible \(m\times m\)
+matrix and the map
+\[
+            z\longmapsto Vz\bmod U\Z^m,\qquad z\in\A_D^r,
+            \qquad r=n-m,
+\]
+is injective. Equivalently, \(Ux+Vz\) determines \((x,z)\) even when
+\(x\) ranges over all of \(\Z^m\). Indeed, a collision of residues is
+exactly a difference \(V(z-z')\) absorbable in \(Ux\), and \(U\) is
+invertible. We call \(U\) the principal block. Let \(\res(m,D)\) be
+the maximum \(r\) in this class. Direct sums preserve the property,
+and \(R(m,D)\ge\res(m,D)\). Put
+\[
+                         P(m)=\tfrac12 m\log(m/4).
+\]
+
+\begin{theorem}\label{main}
+There are nonnegative numbers \(\epsilon_m\to0\) and an absolute constant
+\(C\) such that for every integer \(D\ge2\),
+\begin{equation}\label{threshold}
+ \fl{\frac{P(m)-\epsilon_m m}{\log D}}
+ \ \le\ \res(m,D)\ \le\
+ \fl{\frac{P(m)+C\log(2m)}{\log D}} .
+\end{equation}
+The lower bound is attained or exceeded by a deterministic construction
+with polynomial bit complexity in \(m,\log D\). Recovery on the input
+box has the same complexity. For unrestricted principal inputs the
+decoder also takes account of the bit length of the observed vector.
+\end{theorem}
+
+The upper bound is classical. The \(D^r\) residues occupy a group of
+order \(|\det U|\)~\cite[(1.10)]{L65}. Bordering the sign matrix
+\(\mathbf1\mathbf1^\top-2U\) with a first row and column of ones gives
+a determinant of magnitude \(2^m|\det U|\), so Hadamard's inequality gives
+\begin{equation}\label{det}
+       D^r\le|\det U|\le \Delta_m,\qquad
+       \Delta_m=2^{-m}(m+1)^{(m+1)/2}.
+\end{equation}
+Thus \(\log\Delta_m=P(m)+O(\log(2m))\). For \(\log D=o(m)\),
+\eqref{threshold} gives \(\res(m,D)\log D=P(m)+o(m)\). In particular, at \(D=2\)
+the maximum total number of columns in this class is
+\(\tfrac12m\log m+o(m)\). For comparison, at \(m=3\cdot2^t\) the
+binary digit sum bound of \cite[Theorem~1]{L65} gives
+\((3t/2+2)2^t+2\) total columns. The difference from that particular
+bound is \((\tfrac12\log 3-\tfrac23)m+o(m)\).
+For unrestricted detecting matrices Lindstr\"om later reported
+a larger bound, the binary digit sum plus \(m-O(1)\), using
+Conway--Guy sequences~\cite[p.~516]{L71}.
+
+\paragraph{Context.}
+Lindstr\"om~\cite{L65,L71} uses one-dimensional detecting sets at
+different positions of a partially ordered set.
+Bshouty's Fourier construction~\cite[Section~2.3]{Bsh}
+recovers digits at one maximal frequency and then subtracts their
+contribution. See also Soleymani and Javidi~\cite[Section~4.1]{SJ}.
+Assigning powers \(D^j\le2^{k-1}\) separately at every degree-\(k\)
+frequency can leave an unused fraction of a digit at each position.
+We combine equal-degree frequencies before assigning digits.
+
+The pair of leading coefficients \((2^{k-1}-1,-1)\) below has an
+antecedent in the anti-Hadamard construction of Alon and V\~u
+\cite[Lemma~2.1.2]{AV}. For two adjacent sets of size \(k\) their
+coefficients are \(2^{1-k}-1,2^{1-k}\). Applying \(f\mapsto(1-f)/2\)
+and multiplying the coefficients by \(2^k\) gives this pair.
+Here we use the pair along a finite chain, close it with a square
+block, and read several digits modulo its column lattice.
+The large-alphabet end can also be reached from a column of large
+order by a short binary expansion. Section~\ref{large} proves the
+required property of a matrix of Prajapati~\cite{Pra}. For related
+uses of binary expansion see also \cite[Section~5]{Pra}.
+
+\paragraph{Plan.}
+Sections~\ref{atoms}--\ref{labels} give finite constructions.
+Section~\ref{small} nests two such constructions when \(D\le m^{1/5}\).
+Section~\ref{medium} controls rounding losses for larger \(D\) up to
+a power of \(\log m\) in bit length. Section~\ref{large} treats all
+remaining alphabets and completes the proof. Section~\ref{ordinary}
+derives the bounds for unrestricted matrices.
+
+\section{Columns with prescribed leading coefficients}\label{atoms}
+
+Use rows \((\alpha,x)\) with \(1\le\alpha\le d\) and
+\(x\in\{-1,1\}^v\). We call \(\alpha\) a label. Work at each label
+separately. For \(S\subseteq\{1,\ldots,v\}\), \(|S|=k\), write
+\[
+ \chi_S(x)=\prod_{i\in S}x_i,\qquad
+ T_S f=2^k\widehat f(S)=2^{k-v}\sum_x f(x)\chi_S(x).
+\]
+A function of the coordinates in \(S\) alone has Fourier support on
+subsets of \(S\). The indicator of a prescribed assignment on \(S\)
+has \(T_S=\pm1\), the sign being the product of the assigned values.
+We call this indicator an atom. At degree \(k\), a \emph{leading}
+coefficient means that every coefficient of higher degree vanishes.
+
+\begin{lemma}\label{atomslemma}
+Let \(S,S'\) be two \(k\)-sets with \(|S\cap S'|=k-1\).
+For integers \(a,b\) with \(|a|+|b|\le 2^{k-1}\), a binary column
+function can realize leading coefficients \(a,b\) at \(S,S'\) and
+zero at every other degree-\(k\) frequency. A single frequency
+can realize any integer of absolute value at most \(2^{k-1}\).
+\end{lemma}
+\begin{proof}
+Take disjoint lists of \(|a|\) and \(|b|\) assignments on \(S\cap S'\).
+Complete each assignment in the first list to \(S\) by choosing the
+remaining sign to give product \(\operatorname{sgn}a\). Use \(S'\)
+and \(\operatorname{sgn}b\) for the second list. The resulting atoms
+have disjoint supports. Their sum is binary. For one frequency choose
+the required number of assignments of the desired parity.
+\end{proof}
+
+We also need ternary columns, with entries in \(\{-1,0,1\}\), in an
+auxiliary matrix. A single leading coefficient of magnitude at most
+\(2^k\) is obtained by using \(\pm\chi_S\) on a prescribed number of
+assignments and zero on the others. In particular the pair
+\begin{equation}\label{ternary}
+                 \big(\sigma(2^k-1),-1\big),\qquad \sigma=\pm1,
+\end{equation}
+is attainable. Start with \(\sigma\chi_S\), and on one assignment of
+the common coordinates replace it by
+\((\sigma\chi_S-\chi_{S'})/2\). The modification changes the two
+leading coefficients by \(-\sigma,-1\). Each summand depends on just
+one of the two sets, hence creates no other term of degree at least \(k\).
+
+List the \(k\)-sets so consecutive sets differ by one exchange. Recurse
+on the sets omitting \(v\), then use the reversed list of \((k-1)\)-sets
+on the first \(v-1\) positions and adjoin \(v\). The cases \(k=0,v\)
+are singletons. For \(0<k<v\), induction gives the first and last sets
+\(\{1,\ldots,k\}\) and \(\{1,\ldots,k-1,v\}\). At the join the two
+terminal sets before adjoining \(v\) are nested, as these formulas show.
+
+For each \(3\le k\le v\) retain the first
+\(L_k=2\lfloor\binom vk/2\rfloor\) frequencies as a chain. Any frequency
+left out, including the empty set, receives one principal column per
+label with leading coefficient one and zero on other labels. One atom
+suffices. We decode in decreasing order of degree. After recovering a
+degree, subtract its columns with their recovered coefficients from the
+\emph{original row observations} before taking the next Fourier
+coefficients. All leading readings used below are therefore integers.
+Lower-degree contributions from the columns just read do not persist.
+This also shows that invertible square principal blocks at each degree
+give an invertible principal block for the full matrix.
+
+\section{Two finite encodings}\label{labels}
+
+\subsection{A scalar chain with two-frequency digits}
+
+Fix a nonempty chain \(S_0,\ldots,S_{L-1}\) of degree \(k\ge3\).
+Put \(Q=2^{k-1}-1\). At one label give the \(j\)-th principal
+column leading vector \(Qe_j-e_{j+1}\), with the second term omitted
+for \(j=L-1\). Here \(e_j\) is the unit vector of frequency \(S_j\).
+Lemma~\ref{atomslemma} applies since \(Q+1=2^{k-1}\).
+Weighting the rows by \(1,Q,\ldots,Q^{L-1}\) kills the principal
+columns modulo \(N=Q^L\).
+
+For positive weights \(s_1=1,s_2,\ldots,s_r\), impose
+\begin{equation}\label{greed}
+          s_{i+1}\ge D s_i,\qquad D s_r\le N .
+\end{equation}
+Then \((D-1)\sum_{i\le j}s_i\le D s_j-1\) by induction. Thus
+the least nonnegative residue of \(\sum_i z_i s_i\) is the sum itself
+for \(z_i\in\A_D\). Division with remainder in decreasing order of
+weight recovers every digit. Once their contribution is subtracted,
+solve the principal triangular system over the integers. If \(D>N\)
+use no extra column. Equality \(D s_r=N\) is permitted.
+
+\begin{lemma}\label{scalar}
+The chain admits \(r\) extra binary columns satisfying
+\[
+                  r\log D\ \ge\ L\log Q-\log D-O(Lk/Q).
+\]
+Their recovery allows arbitrary integral principal inputs.
+\end{lemma}
+\begin{proof}
+Accept a candidate \(s_i\) only if \(D s_i\le N\).
+For an accepted weight put \(n=D s_i\). If \(n=N\), use \(N\)
+as the first rejected candidate. Otherwise choose \(Q^j\le n<Q^{j+1}\).
+If \(j=0\), use \(n\) exactly. If \(n/Q^j>Q/2\), use
+\(\lceil n/Q^j\rceil Q^j\). Both are realized at a single frequency
+and the relative increase is at most \(2/Q\).
+
+In the remaining case \(j\ge1\), write
+\[
+       \ceil{n/Q^{j-1}}=aQ+b,\qquad |b|\le(Q-1)/2 .
+\]
+Since \(Q\) is odd and \(n/Q^j\le Q/2\), one has
+\(1\le a\le(Q+1)/2\). Lemma~\ref{atomslemma} realizes \((b,a)\)
+at \(S_{j-1},S_j\). The resulting positive weight is between \(n\)
+and \(n(1+1/Q)\), even when \(b<0\).
+Thus the first rejected candidate satisfies
+\[
+                  N<Ds_{r+1}\le D^{r+1}(1+2/Q)^r .
+\]
+Use \(r\le L\log Q/\log D\le Lk\) and \eqref{greed}.
+\end{proof}
+
+\paragraph{Filling a remainder.}
+At \(m=2^v\) rows sum this lemma over nonempty chains. Since
+\(\log(2^{k-1}-1)=k-1+O(2^{-k})\),
+\[
+ \res(2^v,D)\log D\ge
+ P(2^v)-O\big((1+v)(3/2)^v+(1+v)\log D\big).
+\]
+Indeed \(\sum_k\binom vk k=v2^{v-1}\) and
+\(\sum_k\binom vk k2^{-k}=O(v(3/2)^v)\).
+Omitted levels \(k<3\) and at most one unused frequency per level
+cost \(O((1+v)^2)\), absorbed by the first error.
+For any \(m\), take a direct sum over its distinct binary summands \(m_i\).
+If \(u=\lfloor\log m\rfloor\), then
+\(\sum_i m_i\log(m/m_i)\le 2^u\sum_{j\ge0}2^{-j}(j+1)=O(m)\).
+Consequently
+\begin{equation}\label{tail}
+          \res(m,D)\log D\ge P(m)-O\big(m+\log^2(2m)\log D\big).
+\end{equation}
+
+\subsection{Several labels}
+
+Let \(H\) be a supplied \(d\times d\) sign matrix with \(HH^\top=dI\).
+Use \(H=(1)\) for \(d=1\). For the binary construction put \(Q=2^{k-1}-1\).
+For the ternary construction put \(Q=2^k-1\). On the same chain put
+\(d\) principal columns at position \(j\) with diagonal block
+\(M_j=QH\) for even \(j\), \(M_j=QH^\top\) for odd \(j\), and
+subdiagonal block \(-I\) at \(j+1\) whenever \(j+1<L\).
+These are prescriptions for the leading readings at the \(d\) labels.
+They follow entrywise from Lemma~\ref{atomslemma} or \eqref{ternary}.
+
+Set \(A=dQ^2\), \(N=A^{L/2}\), and use the weights
+\[
+                    W_{2t}=A^t I,\qquad W_{2t+1}=A^t QH .
+\]
+The identity \(W_jM_j=W_{j+1}\), with \(W_L=NI\), shows that
+summing the readings after left multiplication by \(W_j\) kills
+every principal column modulo \(N\).
+For label coordinate \(l\), the following single-frequency columns
+give a weight in that coordinate only, for \(1\le q\le Q\) and
+\(0\le t<L/2\).
+\[
+\begin{array}{c|c|c}
+ \text{frequency index}&\text{vector of leading readings}&
+             \text{weighted contribution}\\ \hline
+ 2t   &q e_l          &qA^t e_l\\
+ 2t+1 &q H^\top e_l   &qdQ A^t e_l
+\end{array}
+\]
+All entries are within the single-frequency budgets. Here \(e_l\)
+indexes a label. No symmetry of \(H\) is required.
+
+For each \(l\), start at \(s_1=1\), and use the least available weight
+\(s_{i+1}\ge D s_i\) as long as \(D s_i\le N\).
+The table ends at \(N\), so the first rejected weight always exists.
+Adjacent distinct weights have ratio at most \(\gamma=\max(2,d)\).
+Indeed the ratio within each arithmetic progression is at most two,
+and the jumps at their joins are \(d\) and \(1\).
+If \(r_k\) weights are accepted at each label, then
+\(N<Ds_{r_k+1}\le D(\gamma D)^{r_k}\).
+Decode by \eqref{greed} in each coordinate and then solve the
+triangular block system using \(M_j^{-1}=M_j^\top/(dQ^2)\).
+
+\begin{lemma}\label{multi}
+For \(m=d2^v\) and either choice of entries, put
+\[
+  \mathcal L=d\sum_{k=3}^v L_k(\log Q_k+\tfrac12\log d),\qquad
+  E=d(3/2)^v+d(1+v)^2\log(2d),
+\]
+where \(Q_k\) denotes the value of \(Q\) at level \(k\).
+The construction gives \(r=d\sum_k r_k\) additional columns with
+\begin{equation}\label{gain}
+               r\log D\ge
+     \mathcal L\,\frac{\log D}{\log D+\log\gamma}-dv\log D .
+\end{equation}
+For binary entries \(\mathcal L=P(m)+O(E)\). For ternary entries
+\(\mathcal L=\tfrac12m\log m+O(E)\).
+\end{lemma}
+\begin{proof}
+Sum the bound on the first rejected weight. The binomial sums used
+for \eqref{tail} give both evaluations, since \(\log Q_k\) equals
+\(k-1+O(2^{-k})\) and \(k+O(2^{-k})\), respectively.
+The error also covers the skipped levels, including their label costs.
+\end{proof}
+
+\subsection{Choosing the dimensions}
+
+We use Hadamard orders \(2^a12^b\) for nonnegative integers \(a,b\).
+Take Kronecker products of the two-by-two Walsh matrix and
+\[
+ H_{12}=\begin{pmatrix}1&\mathbf1^\top\\\mathbf1&G-I\end{pmatrix},
+ \qquad G_{ij}=\chi(i-j),\quad i,j\in\Z/11\Z ,
+\]
+where \(\chi\) is the quadratic character with \(\chi(0)=0\).
+Here \(G^\top=-G\), \(G\mathbf1=0\) and \(GG^\top=11I-\mathbf1\mathbf1^\top\).
+For a nonzero shift \(a\), the sum of \(\chi(x)\chi(x+a)\) is
+\(-1\) since \(x/(x+a)\), for \(x\ne-a\), ranges over all residues
+except one. These identities verify \(H_{12}H_{12}^\top=12I\).
+
+The largest of these orders below or equal to \(X\) is asymptotic
+to \(X\) as \(X\to\infty\). Indeed \(\theta=\log 12\) is irrational.
+Given \(\delta>0\), use the pigeonhole principle to obtain an integer
+\(h>0\) such that \(h\theta\) differs from some integer by a nonzero
+amount of absolute value less than \(\delta\). Stepping by this amount
+around the circle gives a finite list of \(b\theta\bmod1\), \(b\ge0\),
+with gaps less than \(\delta\). Take the point preceding
+\(\log X\bmod1\) in cyclic order, allowing equality, and put
+\(a=\lfloor\log X-b\theta\rfloor\). For sufficiently large \(X\),
+\(a\ge0\) and \(2^a12^b\ge2^{-\delta}X\).
+
+In the next two sections we use \(M\sim m\) rows and apply \eqref{tail}
+on the remaining \(w_0=m-M=o(m)\) rows if any. There
+\(\log D=O(\log^4m)\), so the error from \eqref{tail} is \(o(m)\).
+Also
+\[
+  2\big(P(m)-P(M)-P(w_0)\big)
+      =M\log(m/M)+w_0\log(m/w_0)=o(m),
+\]
+with zero terms interpreted by continuity. It thus suffices to
+obtain \(P(M)-o(m)\) on the main block.
+
+\section{Small alphabets by nesting two matrices}\label{small}
+
+Suppose \(2\le D\le m^{1/5}\). We use a ternary matrix to select
+integer leading coefficients for binary columns. It supplies the
+\(\tfrac12\log d\) term per label in Lemma~\ref{multi}, while the
+remaining digits use the scalar precision of Lemma~\ref{scalar}.
+
+\paragraph{Inner matrix.}
+Let \(u=\lfloor\log m\rfloor\), \(g=\lfloor\log u\rfloor\),
+\(w=2g\), \(v=\lfloor\log(m/(g2^w))\rfloor\). We work throughout
+with sufficiently large \(m\). Choose the largest available order
+\(e=2^a12^b\le m/2^{v+w}\), and put \(d=e2^w,\ M=d2^v\). Then
+\[
+        M\sim m,\qquad v\sim u,\qquad e\asymp g,\qquad
+        d\asymp gv^2,\qquad \log d\asymp g .
+\]
+Choose the smallest integer \(b_0\ge1\) for which \(T=D^{b_0}\)
+satisfies \(T\ge 2^{\lceil\log d\rceil^2}\). Thus
+\[
+        \lceil\log d\rceil^2\le\log T
+        <\lceil\log d\rceil^2+\log D\le v/4 .
+\]
+Apply the ternary form of Lemma~\ref{multi} with \(e\) labels,
+\(w\) Boolean positions and alphabet \(T\). Denote the resulting
+\(d\)-row matrix by \([B,V]\), with \(B\) its invertible principal
+block and \(V\) having \(r'\) columns. The lemma gives
+\begin{equation}\label{inner}
+                   r'\log T\ge \tfrac12 d\log d-o(d)
+\end{equation}
+uniformly. Indeed \(ew\log T=O(g^2 v)=o(d)\). The loss from
+the fraction in \eqref{gain} is \(O(d\log g/g)\), and
+\(E/d=O((3/4)^w+(1+w)^2\log(2e)/2^w)=o(1)\).
+We will use the inner decoder on \(By+Vz\), where \(z\in\A_T^{r'}\)
+and \(y\) is an arbitrary integer vector. The matrix \(B\) need
+only be invertible and ternary.
+
+\paragraph{Outer matrix.}
+Use \(d\) labels and \(v\) Boolean positions. For \(v/3\le k\le2v/3\),
+take the chain of length \(L=L_k\) from Section~\ref{atoms}.
+Put \(Q=2^{k-1}-1\), so \(T\le Q\). Use the following three sets of
+columns on this chain.
+\begin{enumerate}
+\item At each position put \(d\) principal columns with diagonal
+block \(QB\) and subdiagonal block \(-B\), omitting the latter
+at the end of the chain.
+\item At each position put \(b_0r'\) additional columns with leading
+block \([V,DV,\ldots,D^{b_0-1}V]\), supported at that position
+alone at degree \(k\). Their contribution there is \(Vz_j\) with
+\(z_j\in\A_T^{r'}\), by grouping the inputs in base \(D\).
+\item For each \(l=1,\ldots,d\) use a copy of the extra columns of
+Lemma~\ref{scalar}. Multiply each scalar leading coefficient by the
+column \(B e_l\). In particular a pair \(a,b\) at two neighboring
+frequencies becomes \(aB e_l,bB e_l\).
+\end{enumerate}
+All three sets are realized by binary columns, separately at each
+label. In the first and third sets the absolute values of the two
+coefficients sum to at most \(Q+1\). In the second set a single
+coefficient has magnitude less than \(T\). Thus Lemma~\ref{atomslemma}
+applies. Use the single principal columns of Section~\ref{atoms}
+at every unused frequency.
+
+\paragraph{Decoding.}
+After removing higher-degree terms, the observation at each chain
+position has the form
+\[
+                         Y_j=B y_j+V z_j,\qquad y_j\in\Z^d.
+\]
+Indeed both neighboring principal blocks and every extra column in
+the third set lie in \(B\Z^d\) at that frequency. Use the inner
+decoder to obtain \(z_j\), expand each entry in base \(D\), and
+compute \(y_j=B^{-1}(Y_j-Vz_j)\). The principal blocks are now
+\(QI,-I\) and the third set has separated into \(d\) copies of the
+scalar chain. Decode these copies by Lemma~\ref{scalar}. The original
+principal inputs were unrestricted, so this proves the residue
+condition. The order of these operations matters. Replacing the
+original subdiagonal block by \(-I\) could destroy the membership
+in \(B\Z^d\) that permits the inner decoding.
+
+\paragraph{Size.}
+By \eqref{inner} and Lemma~\ref{scalar}, the number of additional
+columns on this chain times \(\log D\) is at least
+\[
+       dL\big(\log Q+\tfrac12\log d\big)
+              -L\,o(d)-O(d\log D+dLk/Q).
+\]
+The losses summed over all chains are \(o(m)\), since
+\(dv\log D=o(m)\) and \(dv(3/2)^v=o(m)\).
+For \(X\sim\operatorname{Bin}(v,1/2)\),
+\[
+       \Pr(X\le v/3)\le 2^{v/3}\mathbb E\,2^{-X}
+                         =(2^{1/3}\cdot3/4)^v .
+\]
+By symmetry the same estimate holds at the other end. Thus omitting
+the outer levels from \(\mathcal L\) costs
+\(O(M(v+\log d)(2^{1/3}\cdot3/4)^v)=o(m)\). Lemma~\ref{multi}
+evaluates the full \(\mathcal L\) as \(P(M)+o(m)\).
+This proves the required bound for small alphabets, including
+every fixed \(D\).
+
+\section{Intermediate alphabets and the cost of rounding}\label{medium}
+
+Suppose \(D>m^{1/5}\) and \(\lfloor\log D\rfloor\le u^4\),
+where \(u=\lfloor\log m\rfloor\). Put \(v=\lfloor\log(m/u)\rfloor\)
+and take the largest \(d=2^a12^b\le m/2^v\). We have \(M=d2^v\sim m\)
+and \(v\asymp d\asymp\log m\). Use the binary chain of
+Lemma~\ref{multi} with these \(d\) labels. Its total
+\(\mathcal L=P(M)+o(m)\). We need greater precision than charging
+the worst factor \(\gamma\) at every digit.
+
+Fix a nonempty chain of degree \(k\) and one label. Write
+\(\lambda=\log D\), \(\mu_k=\log Q_k+\tfrac12\log d\).
+Let \(s_1,\ldots,s_{r_k+1}\) be the sequence ending at the first
+rejected weight. Define
+\[
+   X_i=\log(Ds_i),\qquad
+   e_i=\log(s_{i+1}/(D s_i)),\qquad 1\le i\le r_k .
+\]
+Because \(D s_{r_k+1}>N\) and \(s_1=1\),
+\begin{equation}\label{loss}
+     r_k\lambda\ge\log N-\lambda-\sum_{i=1}^{r_k}e_i,\qquad
+                         0\le e_i\le\log\gamma .
+\end{equation}
+The total cost of the isolated \(\lambda\) terms is
+\(O(dv\log^4m)=o(m)\).
+
+\paragraph{Progression indices.}
+Index the progressions in the table of Section~\ref{labels} by
+\(j=0,\ldots,L-1\). Their steps \(\delta_j\) satisfy
+\[
+       \log\delta_j=j\mu_k+\tfrac12(j\bmod 2)\log d .
+\]
+Their entries are \(q\delta_j\) for \(1\le q\le Q_k\). Assign a
+shared endpoint to the earlier progression. The index never decreases.
+A positive \(e_i\) forces a strict increase of index, because \(D s_i\)
+is a multiple of the old step. There are at most \(L\) positive losses.
+
+Call a loss large if \(e_i>2/v\), and let \(j_i\) be the index
+of \(s_{i+1}\). If \(s_{i+1}=q\delta_{j_i}\) with \(q\ge v+1\),
+the preceding multiple gives \(e_i\le\log(q/(q-1))\le 2/v\).
+Thus every large loss satisfies
+\begin{equation}\label{phase}
+                 |X_i-j_i\mu_k|=O(\log v).
+\end{equation}
+Set \(J=\lfloor v^{1/8}\rfloor\). Suppose two successive large losses
+at \(i,i+t\) enter progressions whose indices differ by
+\(1\le z\le J\). Between them at most \(J\) positive small losses
+occur. Hence
+\[
+ X_{i+t}-X_i=t\lambda+\sum_{h=i}^{i+t-1}e_h,\qquad
+ \sum_{h=i}^{i+t-1}e_h\le\log\gamma+2J/v .
+\]
+By \eqref{phase}, such a pair requires
+\begin{equation}\label{exception}
+                  |t\lambda-z\mu_k|\le C_1\log v
+\end{equation}
+for an absolute constant \(C_1\).
+
+\paragraph{Counting exceptional levels.}
+For \(v/3\le k\le2v/3\), we have \(\mu_k=O(v)\) and
+\(\lambda\gg v\). Therefore \(1\le t=O(J)\) in \eqref{exception}.
+For given \(t,z\), at most \(O(\log v)\) integer levels qualify,
+since \(\mu_{k+1}-\mu_k>1\). The total binomial mass of all such
+levels is \(O(J^2\log v/\sqrt v)\), by
+\(2^{-v}\max_k\binom vk=O(v^{-1/2})\) from Stirling's formula.
+Including the two outer tails still gives \(o(1/\log v)\).
+These estimates are uniform in \(D\), although the exceptional
+levels can depend on \(D\).
+
+On each exceptional level the cost per label is at most
+\(L\log\gamma\). Their total is \(o(m)\). On every other level the
+indices of two successive large losses differ by more than \(J\).
+The total per label there is at most
+\[
+                       2L/v+(1+L/J)\log\gamma .
+\]
+Summing gives \(O(m/v+dv\log v+m\log v/J)=o(m)\).
+Now \eqref{loss} yields \(P(M)-o(m)\) as required.
+
+\section{Large alphabets from one column}\label{large}
+
+We now assume \(\lfloor\log D\rfloor>u^4\). We give the reduction
+from a known single-column construction explicitly, since expanding
+all the columns separately would cost too many rows in the other
+ranges.
+
+\paragraph{Input from the literature.}
+For \(h=2(p+1)\), \(p\) an odd prime, Prajapati
+\cite[Lemma~4.1]{Pra} constructs an \(h\times(h+1)\) binary matrix
+whose maximal minors have gcd one and one of whose minors has
+magnitude at least \(c(h/4)^{h/2}\) for an absolute \(c>0\).
+The construction uses cyclic shifts and quadratic characters.
+For specificity, let \(P_0 e_j=e_{j+1\bmod p}\), set
+\(G=\sum_{j=0}^{p-1}\chi(j)P_0^j\) for the quadratic character
+modulo \(p\), and put \(C=G-2P_0\), \(E=\operatorname{diag}(I_p,0)\).
+With \(\eta=\chi(-1)\) use the sign matrix
+\[
+ \widehat X=\begin{pmatrix}X&\mathbf1\\ \eta\mathbf1^\top&1\end{pmatrix},
+ \qquad
+ S=\begin{pmatrix}\widehat C+E&\widehat C-E\\
+                \widehat G-E&-\widehat G-E\end{pmatrix}.
+\]
+Append a copy of the first column with the first entry of its lower
+half reversed. Multiply each column by its first entry, keep the
+all-ones first row, and replace each other row by half the difference
+of the first row and that row.
+Call the first \(h\) normalized binary columns \(W\) and the last
+column \(b\). We prove directly the weaker property we need from
+this construction.
+
+\begin{lemma}\label{order}
+For sufficiently large odd primes \(p\), \(W\) is invertible and
+the order \(N\) of \(b\) in \(\Z^h/W\Z^h\) satisfies
+\[
+                    \log N\ge P(h)-O(\sqrt p+\log p).
+\]
+\end{lemma}
+\begin{proof}
+The column signs change only signs of coefficients in an integer
+relation, and the row transformation is invertible over \(\R\).
+Absorb the unflipped part of the extra column in the first column
+of \(S\). If its coefficient is \(t\), the remaining correction in
+the lower half is \(\pm2t\) times its first unit vector. Factor
+\[
+ S=\begin{pmatrix}\widehat C&E\\-E&\widehat G\end{pmatrix}
+     \begin{pmatrix}I&I\\I&-I\end{pmatrix}.
+\]
+Write \(x,y\in\Z^p\) for the first \(p\) entries in each half of
+the vector after the right factor has acted. Subtracting each
+border equation from the first \(p\) equations in its half gives
+\[
+ (C-\eta J)x+y=0,\qquad -x+(G-\eta J)y=\pm2t e_0,
+ \qquad J=\mathbf1\mathbf1^\top .
+\]
+Hence \(F x=\mp2t e_0\), where \(F=I+(G-\eta J)(C-\eta J)\).
+On constants \(F\) acts by \((1+\eta p)^2\). Identify \(P_0\)
+with multiplication by \(z\) modulo \(z^p-1\), and put
+\(g(z)=\sum_j\chi(j)z^j\). The same autocorrelation argument as
+for order 12 gives \(G^2=\eta(pI-J)\). At every nontrivial \(p\)-th
+root \(\zeta\) the symbol of \(F\) is \(2(B-\zeta g(\zeta))\), where
+\(B=(1+\eta p)/2\) and \(g(\zeta)^2=\eta p\). All these eigenvalues
+are nonzero for \(|B|>\sqrt p\). The border equations then recover
+the two remaining coordinates, proving invertibility for \(t=0\).
+
+Take a primitive root \(\zeta\) and let
+\(\mathcal O=\Z[\zeta]\), \(\tau=B-\zeta g(\zeta)\).
+Evaluating \(F x=\mp2t e_0\) there and dividing by two shows that
+\(t\in\tau\mathcal O\). In the finite ring
+\(\mathcal S=\mathcal O/\tau\mathcal O\) we have
+\(\eta p\zeta^2=B^2\). As \(\gcd(p,B)=1\), this makes \(p\) a
+unit. Its inverse is an integer residue, since any unit in a finite
+ring has finite multiplicative order. Thus \(\zeta^2\) and also
+\(\zeta=(\zeta^2)^{(p+1)/2}\) are integer residues. The additive
+group is generated by \(1\), so \(|\mathcal S|\) divides \(t\).
+The determinant of multiplication by \(\tau\) in the integral
+basis \(1,\zeta,\ldots,\zeta^{p-2}\) of \(\Z[\zeta]\) gives
+\[
+ |\mathcal S|
+   =\prod_{i=1}^{p-1}|B-\zeta^i g(\zeta^i)|
+   \ge (|B|-\sqrt p)^{p-1}.
+\]
+Indeed the \(p-1\) evaluations diagonalize multiplication, since
+\(1+z+\cdots+z^{p-1}\) is irreducible by Eisenstein after translation.
+Apply this divisibility to \(t=N\). Taking logarithms and using
+\(|B|=p/2+O(1)\), \(h=2(p+1)\), proves the bound.
+\end{proof}
+
+\begin{lemma}\label{binaryextension}
+Let \([W,b]\) be binary of size \(h\times(h+1)\), with \(W\) invertible
+and \(b\) of order \(N\) modulo \(W\Z^h\). If \(D^r\le N\), one can
+construct a residue-class representing binary matrix with \(r\) extra
+columns on at most \(h+3r\lfloor\log h\rfloor\) rows.
+\end{lemma}
+\begin{proof}
+For \(0\le i<r\) form the integer representative
+\[
+                c_i=D^i b-W\lfloor D^iW^{-1}b\rfloor ,
+\]
+with componentwise floor. Its entries are between \(0\) and \(h\),
+since it equals \(W\) applied to the vector of fractional parts.
+The classes of these representatives read the ordinary base-\(D\)
+integer \(\sum_i D^i z_i<N\).
+
+To implement \(c_i z_i\) with binary coefficients, express \(c_i\)
+entrywise in binary. Start with \(a=z_i\). For each doubling,
+add three fresh principal variables \(s,t,w\) and observe the
+three sums
+\[
+                             a+s,\qquad a+t,\qquad s+t+w .
+\]
+Then \(w\) is \(2a\) plus a known offset, namely the third observation
+minus the first two. Use \(w\) as the next \(a\). In the first \(h\)
+rows use each successive representative of \(2^j z_i\) at precisely
+the positions belonging to bit \(j\) of \(c_i\). Subtract the known
+offsets during decoding. The new rows on the new variables form a
+unit lower triangular block, while the old principal variables occur
+only in the original rows. Thus the enlarged principal block is
+invertible. No value constraint is imposed on these new variables.
+
+After offset removal the first \(h\) readings give
+\(y=Wx+\sum_i c_i z_i\). If \(r=0\) no digits are needed.
+Otherwise set \(M_0=|\det W|\), \(a_0=\operatorname{adj}(W)b\),
+and let \(g_0\) be the gcd of \(M_0\) with all entries of \(a_0\).
+Then \(N=M_0/g_0\), since \(tb\in W\Z^h\) is equivalent to
+\(M_0\mid t(a_0)_j\) for every \(j\).
+Compute an integer row \(\ell\) with
+\(\ell a_0\equiv g_0\pmod{M_0}\) by B\'ezout's identity.
+The least nonnegative residue of \(\ell\operatorname{adj}(W)y\)
+modulo \(M_0\) equals \(g_0\sum_iD^i z_i\), so exact division by
+\(g_0\) recovers the encoded integer. Recover its digits, solve for the old principal
+inputs and use the new rows to recover the remaining inputs.
+\end{proof}
+
+\paragraph{Choosing \(h\).}
+Reserve \(\lceil 10m/u^2\rceil\) rows. Choose the largest
+\(h=2(p+1)\) no larger than the remaining budget \(m_0\).
+Then \(m-h=O(m/u^2)\). For example, Dusart
+\cite[Proposition~6.8]{Dus} gives a prime in
+\((x,x(1+1/(25\ln^2 x))]\) for all sufficiently large \(x\).
+Take \(x=(m_0/2-1)(1-1/\ln^2 m_0)\).
+Use \(W,b\) of Lemma~\ref{order}. That lemma, the bound
+\(N\le|\det W|\) and \eqref{det} give
+\[
+       P(m)-O(m/u)\le\log N\le P(m)+O(\log m).
+\]
+Take \(r=\lfloor\log N/\log D\rfloor\). For large \(m\) one has
+\(r\le m/u^3\), so the reserved rows suffice in Lemma~\ref{binaryextension}.
+Fill any remaining rows by a direct sum with an identity matrix.
+This yields the lower bound of Theorem~\ref{main} with the floor
+in its stated position. In particular the construction permits
+\(D>N\) by using \(r=0\).
+
+\paragraph{Uniformity and algorithms.}
+All three ranges used losses \(o(m)\) in the numerator independent
+of \(D\) within that range. Taking their maximum and enlarging it
+for finitely many initial \(m\) proves the uniform statement.
+All parameter choices can use integer arithmetic. In particular
+base-two logarithms rounded down are obtained from bit lengths,
+the test against \(m^{1/5}\) uses fifth powers, and all digit cutoffs
+use integer powers. The dimensions, Hadamard orders and primes may
+be found by enumeration up to \(m\) and trial division. For small
+parameters one may fall back to the identity whenever a required
+size condition fails.
+
+The lists of sets and assignments have length polynomial in \(m\).
+For a block with \(d\) labels the table of candidate weights has at
+most \(d\sum_k L_k Q_k=O(m^2)\) entries, each of \(O(m\log(2m))\)
+bits. The scalar rule uses at most \(Lk\) digits per chain.
+Nested decoding invokes the same finite operations on smaller
+matrices. Walsh sums use integers followed by exact division.
+On the input box the observations have bit length
+\(O(\log D+\log(2m))\). For arbitrary principal inputs, start with
+the actual observation bit length. Each square solve may use
+fraction-free elimination, with minor lengths bounded by Hadamard's
+inequality. Equivalently, each known digit contribution can be
+removed before a principal solve. In a valid observation the full
+principal input is bounded in bit length by the observation length
+plus \(O(m\log(2m)+\log D)\) by Cramer's rule. Partial sums in the
+degree-by-degree procedure therefore also have polynomial bit
+length. In the large range \(D^i\le N\) for every index used,
+and iterative extended Euclidean arithmetic and exact linear solves
+take polynomial time. This completes the proof of Theorem~\ref{main}.
+
+\section{Consequences for arbitrary detecting matrices}\label{ordinary}
+
+The residue condition is a genuine extra requirement in the upper-bound
+argument. We include an elementary volume bound to specify the
+precision available without it.
+
+\begin{proposition}\label{volume}
+Let \(r\ge0\) be an integer. If a binary \(m\times(m+r)\) matrix
+detects \(\A_D^{m+r}\), then
+\[
+       D^r\le \Delta_m\binom{m+r}{m}(1+D^{-1/2})^{2m}.
+\]
+\end{proposition}
+\begin{proof}
+Around each distinct integral output put a translate of \([0,1]^m\).
+Their interiors are disjoint and their union is contained in
+\(A[0,D-1]^{m+r}+[0,1]^m\). The volume of a sum of line segments
+\([0,v_j]\) in \(\R^m\) is the sum of absolute determinants of
+all choices of \(m\) generators. For completeness, adjoining a
+nonzero segment increases the volume of a compact convex set by
+its length times the \((m-1)\)-volume of the orthogonal projection
+onto the perpendicular hyperplane. This follows by integration
+along the parallel lines meeting the set. Induction on dimension
+and number of segments, starting with lengths in dimension one,
+gives the formula by expanding along the new segment. Zero
+generators contribute nothing.
+
+Choosing \(k\) columns from \(A\) and \(m-k\) coordinate vectors
+leaves a binary determinant of order \(k\), bounded by \(\Delta_m\)
+by padding with an identity. Thus
+\[
+ \begin{aligned}
+ D^{m+r}
+ &\le\Delta_m\sum_{k=0}^m\binom{m+r}{k}\binom mk (D-1)^k\\
+ &\le\Delta_m\binom{m+r}m D^m
+                 \sum_{j=0}^m\binom mj^2D^{-j}.
+ \end{aligned}
+\]
+Here each \(k\)-set extends to an \(m\)-set. Bound the final sum
+by \((\sum_j\binom mj D^{-j/2})^2\) and divide by \(D^m\).
+\end{proof}
+
+\begin{corollary}
+For fixed real \(\beta,C_0>0\) and \(D=\lceil C_0 m^\beta\rceil\),
+\[
+ \begin{aligned}
+ R(m,D)&=\frac m{2\beta}+O_{\beta,C_0}(m/\log m),\\
+ \res(m,D)&=\frac m{2\beta}-
+ \left(\frac1\beta+\frac{\log C_0}{2\beta^2}\right)
+                  \frac m{\log m}+o_{\beta,C_0}(m/\log m).
+ \end{aligned}
+\]
+Along any sequence with \(\log D/\log m\to\infty\), there exist
+\(\delta_m\to0\), \(\delta_m\ge0\), such that
+\[
+ \fl{\frac{P(m)-\delta_m m}{\log D}}\le R(m,D)
+ \le \fl{\frac{P(m)+\delta_m m}{\log D}}.
+\]
+\end{corollary}
+\begin{proof}
+Take \(r=R(m,D)\) in Proposition~\ref{volume}. Use
+\(\binom{m+r}m\le2^{m+r}\) first. In the polynomial range this
+gives \(r=O_{\beta,C_0}(m)\), hence \(r\log D\le P(m)+O_{\beta,C_0}(m)\).
+Combine with Theorem~\ref{main} and expand
+\(\log D=\beta\log m+\log C_0+o(1)\).
+In the second range the same first estimate gives \(r=o(m)\).
+Now \(\log\binom{m+r}{r}\le r\log(\mathrm e(1+m/r))=o(m)\)
+for \(r>0\), and the term vanishes for \(r=0\).
+The other logarithmic correction is \(O(m/\sqrt D)=o(m)\).
+Apply Theorem~\ref{main} for the lower bound.
+\end{proof}
+
+For \(D=\lceil c^m\rceil\) with fixed \(c>1\), the last interval
+has endpoints obtained by rounding down
+\(\log(m/4)/(2\log c)\pm o(1)\). It need not give a unique integer
+near a rounding threshold. The polynomial-range second term above
+is established only for the residue-class representing family.
+
+\section*{Finite checks and scope}
+The accompanying \texttt{verify.py} constructs actual columns and
+uses integer arithmetic. It tests leading coefficients and decoding,
+including a non-symmetric order-12 Hadamard matrix. In one
+\(16\times17\) example the scalar modulus is \(81\). The matrix
+detects at \(D=81\), whereas the same columns collide at \(D=82\).
+The script exhibits the two inputs. The nested examples use one
+active outer degree and ordinary principal columns at all remaining
+frequencies. They test the composition independently of the
+asymptotic size choices. Finite tests do not enter the proofs.
+The large-alphabet proof uses Dusart's prime interval estimate.
+
+\clearpage
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AV}
+N.~Alon and V.~H.~V\~u.
+\href{https://doi.org/10.1006/jcta.1997.2780}{Anti-Hadamard matrices,
+coin weighing, threshold gates, and indecomposable hypergraphs}.
+\emph{Journal of Combinatorial Theory, Series A} \textbf{79} (1997),
+133--160.
+\href{https://web.math.princeton.edu/~nalon/PDFS/av1.pdf}{Author manuscript}.
+
+\bibitem{Bsh}
+N.~H.~Bshouty.
+\href{https://www.learningtheory.org/colt2009/papers/004.pdf}{Optimal
+algorithms for the coin weighing problem with a spring scale}.
+\emph{Proceedings of the 22nd Annual Conference on Learning Theory},
+2009.
+
+\bibitem{Dus}
+P.~Dusart.
+Estimates of some functions over primes without R.H.
+\href{https://arxiv.org/abs/1002.0442v1}{arXiv:1002.0442v1}, 2010.
+
+\bibitem{L65}
+B.~Lindstr\"om.
+\href{https://doi.org/10.4153/CMB-1965-034-2}{On a combinatorial problem
+in number theory}. \emph{Canadian Mathematical Bulletin}
+\textbf{8} (1965), 477--490.
+
+\bibitem{L71}
+B.~Lindstr\"om.
+\href{https://doi.org/10.4153/CMB-1971-092-9}{On M\"obius functions and
+a problem in combinatorial number theory}.
+\emph{Canadian Mathematical Bulletin} \textbf{14} (1971), 513--516.
+
+\bibitem{Pra}
+J.~Prajapati. Positive discrepancy and the denominators of binary
+matrices. \href{https://arxiv.org/abs/2612.28495v1}{arXiv:2612.28495v1},
+2026.
+
+\bibitem{SJ}
+M.~Soleymani and T.~Javidi.
+\href{https://proceedings.mlr.press/v247/soleymani24a.html}{A non-adaptive
+algorithm for the quantitative group testing problem}.
+\emph{Proceedings of the 37th Annual Conference on Learning Theory},
+PMLR \textbf{247}, 2024.
+\end{thebibliography}
+\end{document}

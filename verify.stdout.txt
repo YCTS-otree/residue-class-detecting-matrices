@@ -1,0 +1,19 @@
+d= 1 v=3 D=2 rows=  8 cols=   8 inputs=266
+d= 1 v=4 D=3 rows= 16 cols=  20 inputs=91
+d= 1 v=4 D=81 rows= 16 cols=  17 inputs=10
+d= 1 v=4 D=82 rows= 16 cols=  16 inputs=10
+d= 1 v=5 D=5 rows= 32 cols=  41 inputs=10
+d= 1 v=6 D=64 rows= 64 cols=  78 inputs=10
+d= 1 v=7 D=127 rows=128 cols= 160 inputs=10
+d= 1 v=7 D=137438953473 rows=128 cols= 133 inputs=10
+d= 2 v=5 D=2 rows= 64 cols= 114 inputs=10
+d= 4 v=5 D=17 rows=128 cols= 160 inputs=10
+d=12 v=4 D=5 rows=192 cols= 228 inputs=10
+d=12 v=5 D=383 rows=384 cols= 444 inputs=10
+d=12 v=5 D=18889465931478580854784 rows=384 cols= 384 inputs=10
+PASS negative control: D=81 matrix collides at D=82
+PASS cases=13 raw_inputs=467 weight_trials=768
+PASS scalar chains=135 nonzero_companion_terms=1569
+PASS nested d=16 D=2 T=4 matrix=512x720 inner_extras=4 inputs=6
+PASS nested d=32 D=3 T=3 matrix=512x696 inner_extras=14 inputs=6
+PASS nested d=16 D=3 T=9 matrix=1024x1284 inner_extras=3 inputs=6
